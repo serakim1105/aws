@@ -865,7 +865,7 @@ const CLUSTERS = [
       ["Redshift (data warehouse)","Structured, modeled tables &mdash; schema-on-write","<em>Complex analytical queries, BI reporting, joins at petabyte scale</em> &mdash; ETL work happens before loading"],
       ["Athena","Query engine over S3","<em>Ad-hoc SQL against data already in S3, serverless, pay per scan</em> &mdash; no cluster to run"],
       ["Glue","Serverless ETL + Data Catalog","<em>Transform and catalog data</em> &mdash; the catalog is what makes Athena and Redshift Spectrum able to read the lake"],
-      ["EMR","Managed Hadoop / Spark cluster","<em>Custom big-data processing, existing Spark/Hive jobs</em> &mdash; you manage a cluster, unlike Athena"],
+      ["EMR","Managed Hadoop / Spark cluster","<em>Custom big-data processing, existing Spark/Hive jobs</em> &mdash; you manage a cluster, unlike Athena<br>If you want persistent data, you need S3"],
       ["Lake Formation","Governance layer over the lake","<em>Fine-grained (column/row) permissions and cross-account sharing on S3 data</em> &mdash; refers to data in place, doesn't copy it"],
       ["OpenSearch Service","Search and log analytics","<em>Full-text search, log exploration, dashboards over operational data</em>"],
       ["QuickSight","BI visualization layer","<em>Dashboards and charts for business users</em> &mdash; sits on top of the others, never the storage answer"],
