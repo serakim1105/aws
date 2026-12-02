@@ -6,7 +6,7 @@
 
    Nothing here is specific to one deck: any page under this folder is saved the first time it is opened online. */
 const CACHE = 'aws-decks-v1';
-const PAGES = ['./', 'index.html', 'aws-professional-cards.html'];
+const PAGES = ['./', 'index.html', 'aws-professional-cards.html', 'aws-flashcards.html'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const WAIT_MS = 4000;
 

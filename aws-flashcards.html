@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AWS Flashcards</title>
+<meta name="description" content="AWS SAP-C03 flashcards: the study deck's cards one at a time, read from the deck each time the page opens.">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" crossorigin>
+<style>
+  /* Starting colors only. Once the deck has been read, its own color blocks replace these (see adoptColors),
+     so a color added to the deck reaches this page without an edit here. */
+  :root{
+    --ground:#F4F6F9; --surface:#FFFFFF; --ink:#0F141B; --muted:#59647A;
+    --faint:#8A94A6; --line:#DDE3EC; --line-soft:#E9EDF3;
+    --accent:#B4560A; --focus:#2E73B8; --chip-ink:#FFFFFF;
+    --fs-display:'IBM Plex Sans Condensed','Helvetica Neue',Arial,sans-serif;
+    --fs-body:'IBM Plex Sans',-apple-system,'Segoe UI',Roboto,sans-serif;
+    --fs-mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#0D1117; --surface:#151B24; --ink:#E4E9F1; --muted:#96A1B4;
+      --faint:#6C7789; --line:#242C38; --line-soft:#1D242E;
+      --accent:#F0912F; --focus:#6BA6E8; --chip-ink:#0D1117;
+    }
+  }
+
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  body{
+    margin:0;background:var(--ground);color:var(--ink);
+    -webkit-text-size-adjust:100%;
+    font-family:var(--fs-body);font-size:16px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:640px;margin:0 auto;padding:2rem 1.25rem .75rem;
+    min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  }
+
+  header.mast{
+    display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+    gap:.6rem 1.5rem;padding-bottom:.9rem;border-bottom:2px solid var(--ink);
+  }
+  .brand h1{
+    font-family:var(--fs-display);font-weight:700;
+    font-size:clamp(1.7rem,5vw,2.2rem);letter-spacing:-.015em;line-height:1.02;margin:0;
+  }
+  .brand p{
+    margin:.4rem 0 0;font-family:var(--fs-mono);font-size:.68rem;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  }
+  .mast a, .link{
+    font-family:var(--fs-mono);font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--muted);background:none;border:0;border-bottom:1px solid var(--line);
+    padding:0 0 .12rem;text-decoration:none;cursor:pointer;
+  }
+  .mast a:hover, .link:hover{color:var(--ink);border-color:var(--ink);}
+  .mast a:focus-visible, .link:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+
+  .status{margin:1.5rem 0 0;color:var(--muted);font-size:.95rem;}
+  .status button{margin-left:.6rem;}
+
+  /* ---------- choosing what to study ---------- */
+  .label{
+    margin:1.3rem 0 .45rem;font-family:var(--fs-mono);font-size:.64rem;font-weight:500;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;}
+  .chip{
+    font-family:var(--fs-mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:2px;
+    padding:.5rem .62rem;cursor:pointer;
+  }
+  .chip:hover{color:var(--ink);}
+  .chip:focus-visible{outline:2px solid var(--focus);outline-offset:1px;}
+  .chip[aria-pressed="true"]{color:var(--chip-ink);background:var(--accent);border-color:var(--accent);}
+  .chip:disabled{opacity:.5;cursor:default;}
+  .chip:disabled:hover{color:var(--muted);}
+  .info{margin:.6rem 0 0;font-size:.85rem;color:var(--muted);}
+  .info b{color:var(--ink);font-weight:600;}
+  .info .link{margin-left:.6rem;color:var(--accent);border-color:currentColor;}
+  .count{margin:1.4rem 0 0;font-size:1.05rem;}
+  .count span{color:var(--muted);font-size:.9rem;}
+  .fine{margin:1.1rem 0 0;padding-top:.9rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--faint);max-width:60ch;}
+
+  /* ---------- a session ---------- */
+  #session{flex:1;display:flex;flex-direction:column;}
+  .meter{display:flex;align-items:center;gap:.9rem;margin:1rem 0 .9rem;}
+  .bar{flex:1;height:3px;background:var(--line);border-radius:2px;overflow:hidden;}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease;}
+  .meter p{
+    margin:0;font-family:var(--fs-mono);font-size:.68rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  }
+
+  #stage{perspective:1400px;flex:1;}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line-soft);border-left:3px solid var(--hue);
+    padding:1.1rem 1.3rem 1.35rem;min-height:17rem;
+    display:flex;flex-direction:column;cursor:pointer;
+    transition:transform .13s ease, opacity .13s ease;
+  }
+  .card.turn{transform:rotateY(88deg);}
+  .card.swap{opacity:0;transform:translateY(8px);}
+  .card.done{cursor:default;}
+
+  .meta{
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem .9rem;margin-bottom:1rem;
+    font-family:var(--fs-mono);font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+  }
+  .meta b{color:var(--hue);font-weight:600;}
+  .meta i{font-style:normal;color:var(--muted);}
+
+  .name{
+    font-family:var(--fs-display);font-weight:700;
+    font-size:clamp(1.6rem,6vw,2.1rem);line-height:1.08;letter-spacing:-.01em;
+    margin:.2rem 0 0;color:var(--hue);text-wrap:balance;
+  }
+  .name b{font-weight:inherit;}
+  /* a note's name before you have guessed it */
+  .name.blank{width:min(15rem,72%);height:2.25rem;background:var(--line);border-radius:2px;}
+  .hook{margin:.5rem 0 0;font-size:.92rem;line-height:1.4;color:var(--muted);font-style:italic;}
+  .about{margin:.55rem 0 0;font-size:.95rem;line-height:1.45;color:var(--muted);}
+  .question{margin:.9rem 0 0;font-size:1.08rem;line-height:1.45;}
+  .about + .question{margin-top:.5rem;font-weight:500;}
+  .back .question{margin-top:.5rem;font-size:.95rem;color:var(--muted);}
+
+  .axis{margin:0 0 1rem;font-size:.9rem;color:var(--muted);}
+  .axis b{color:var(--hue);font-weight:600;}
+  dl.clue{margin:0;}
+  dt{
+    font-family:var(--fs-mono);font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:.2rem;
+  }
+  dd{margin:0 0 .95rem;font-size:1rem;line-height:1.55;}
+  dd:last-child{margin-bottom:0;}
+  dd b, .line b{font-weight:600;}
+  dd.tell{color:var(--muted);}
+  dd.tell em{font-style:normal;color:var(--ink);font-weight:500;}
+
+  /* on the back the name leads, and the clue sits under a rule */
+  .back .axis{margin:1.1rem 0 .9rem;padding-top:1rem;border-top:1px solid var(--line);}
+  .back dl.clue{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--line);}
+  .back .axis + dl.clue{margin-top:0;padding-top:0;border-top:0;}
+
+  /* a professional note, shown one line at a time */
+  .lines{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--line);}
+  .line{margin:0 0 .85rem;font-size:1rem;line-height:1.6;scroll-margin:1rem 0 7rem;}
+  .line:last-child{margin-bottom:0;}
+  .line.new{animation:rise .24s ease both;}
+  @keyframes rise{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:none;}}
+
+  /* the part of a line you have to recall: greyed out until you ask for it */
+  .hid{
+    color:transparent;background:var(--line);border-radius:2px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+    -webkit-user-select:none;user-select:none;
+    transition:background .25s ease, color .25s ease;
+  }
+  .hid *{color:transparent;transition:color .25s ease;}
+  .hid.open{color:var(--ink);background:none;-webkit-user-select:text;user-select:text;}
+  .hid.open *{color:inherit;}
+  .hid.term.open, .hid.term.open *{color:var(--hue);}
+
+  .ask{
+    margin:auto 0 0;padding-top:1.2rem;
+    font-family:var(--fs-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  }
+  .others{margin:1rem 0 0;font-size:.84rem;line-height:1.5;color:var(--muted);}
+  .others span{
+    display:block;font-family:var(--fs-mono);font-size:.64rem;letter-spacing:.09em;
+    text-transform:uppercase;color:var(--faint);margin-bottom:.2rem;
+  }
+  .tip{margin:1rem 0 0;font-size:.9rem;color:var(--muted);max-width:52ch;}
+
+  /* the card's own name, blanked where its clue would give it away */
+  .mask{
+    display:inline-block;width:5.5rem;height:1.05em;vertical-align:-.18em;
+    background:var(--line);border-radius:2px;
+  }
+
+  .actions{
+    position:sticky;bottom:0;display:flex;gap:.6rem;padding:1.1rem 0 .5rem;
+    background:linear-gradient(transparent, var(--ground) 30%);
+  }
+  .actions button, .status button{
+    flex:1;min-height:3rem;cursor:pointer;
+    font-family:var(--fs-mono);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink);background:var(--surface);
+    border:1px solid var(--line);border-radius:2px;
+  }
+  .status button{flex:none;min-height:0;padding:.5rem .8rem;}
+  .actions button.primary,
+  .actions button.got{background:var(--accent);border-color:var(--accent);color:var(--chip-ink);}
+  .actions button:disabled{opacity:.45;cursor:default;}
+  .actions button:focus-visible, .status button:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+  #setup .actions{position:static;background:none;padding-top:1rem;}
+
+  .keys{
+    margin:.1rem 0 0;font-family:var(--fs-mono);font-size:.66rem;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--faint);text-align:center;
+  }
+  @media (hover:none){.keys{display:none;}}
+  /* the summary at the end of a session needs neither */
+  #session.over .keys, #session.over #quit{display:none;}
+  @media (max-width:480px){
+    .wrap{padding:1.25rem .9rem .5rem;}
+    .card{padding:1rem 1rem 1.2rem;min-height:15rem;}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="brand">
+      <h1>AWS Flashcards</h1>
+      <p id="sub">SAP-C03</p>
+    </div>
+    <a href="aws-professional-cards.html" id="deck-link">Open the deck</a>
+  </header>
+
+  <p class="status" id="status">Reading the deck&hellip;</p>
+
+  <section id="setup" hidden>
+    <h2 class="label">Days</h2>
+    <div class="chips" id="days" role="group" aria-label="Study days"></div>
+    <p class="info" id="day-info"></p>
+
+    <h2 class="label">Parts</h2>
+    <div class="chips" id="parts" role="group" aria-label="Parts of the deck"></div>
+
+    <h2 class="label">Options</h2>
+    <div class="chips">
+      <button class="chip" type="button" id="opt-missed" aria-pressed="false">Missed last time only</button>
+      <button class="chip" type="button" id="opt-shuffle" aria-pressed="true">Shuffle</button>
+    </div>
+
+    <p class="count" id="count"></p>
+    <div class="actions"><button class="primary" type="button" id="start">Start</button></div>
+    <p class="fine">Every card comes from the deck, read fresh each time this page opens. Guess, then tap to check, and mark yourself Missed or Got it. A missed card comes back a few cards later, and this device remembers it for next time. <button class="link" type="button" id="forget">Forget my results</button></p>
+  </section>
+
+  <section id="session" hidden>
+    <div class="meter">
+      <div class="bar"><i id="fill"></i></div>
+      <p id="tally"></p>
+      <button class="link" type="button" id="quit">End</button>
+    </div>
+    <main id="stage"></main>
+    <div class="actions" id="actions"></div>
+    <p class="keys">Space shows the next part &middot; 1 missed &middot; 2 got it</p>
+  </section>
+</div>
+
+<script>
+/* Flashcards for the AWS study deck.
+
+   This page holds no cards of its own. Each time it opens it reads PARTS, DAYS and CLUSTERS out of the deck
+   page (aws-professional-cards.html), so a card added to or edited in the deck is here on the next visit, on
+   the right day. The deck is never changed from here.
+
+   How a deck row becomes a card:
+     quick recall   the definition is shown, you name it; the hook waits on the back
+     contrast set   the deciding axis and both columns are shown, you name it; the back lists the rest of the set
+     lookup table   the name is shown with one question per answer column
+     professional   one card per note, revealed a line at a time. A note that carries {about, ask} shows its
+                    name, that description and that question, and its text is the answer. A note without them
+                    opens on its first line with the name hidden and asks which one it is. */
+const DECK = 'aws-professional-cards.html';
+const STORE = 'aws-flashcards';
+const GAP = 8;   /* a missed card comes back after this many other cards */
+
+/* the lookup tables only have column headings; these turn each heading into a question */
+const QUESTIONS = {
+  'Destination': 'Where can this log be delivered?',
+  'Multi-AZ': 'Does it span more than one Availability Zone?',
+  'Multi-Region': 'Can it reach another Region, and how?'
+};
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), actions = $('actions'), fill = $('fill'), tally = $('tally');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const plain = h => String(h).replace(/<[^>]*>/g, '');
+const text = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim(); };
+
+let PARTS = [], DAYS = [], CARDS = [];
+let picked = null;        /* null means all days; otherwise a set of day numbers */
+let part = null;          /* null means all parts; otherwise a part id */
+let missedOnly = false, shuffle = true;
+let run = null;           /* the session in progress */
+let busy = false;
+
+/* ---------- what this device remembers: how the first try at each card went, last time ---------- */
+let seen = {};
+try { seen = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (error) { seen = {}; }
+const keep = () => { try { localStorage.setItem(STORE, JSON.stringify(seen)); } catch (error) { /* private mode or full: carry on without */ } };
+const isMissed = c => Array.isArray(seen[c.id]) && seen[c.id][0] === 'm';
+
+/* ---------- reading the deck ---------- */
+function grab(src, name){
+  const m = src.match(new RegExp('const ' + name + ' = (\\[[\\s\\S]*?\\n\\]);'));
+  if (!m) throw new Error(`the deck has no ${name} list`);
+  return new Function('return ' + m[1])();
+}
+
+/* take the deck's own color blocks, light and dark, so every section color exists here too */
+function adoptColors(src){
+  const light = src.match(/\n  :root\{\n([\s\S]*?)\n  \}/);
+  const dark = src.match(/:root\[data-theme="dark"\]\{\n([\s\S]*?)\n  \}/);
+  if (!light || !dark) return;
+  const style = document.createElement('style');
+  style.textContent = `:root{${light[1]}}@media (prefers-color-scheme: dark){:root{${dark[1]}}}`;
+  document.head.append(style);
+}
+
+function buildCards(CLUSTERS){
+  const partIds = PARTS.map(p => p.id), dayNums = DAYS.map(d => d.n);
+  const used = new Map(), out = [];
+  CLUSTERS.forEach(c => {
+    const p = partIds.includes(c.part) ? c.part : partIds[0];
+    const cols = Array.isArray(c.col) ? c.col : [c.col];
+    const base = {
+      part: p, partTitle: PARTS.find(x => x.id === p).title, section: c.title,
+      day: dayNums.includes(c.day) ? c.day : null, hue: c.key, axis: c.axis || ''
+    };
+    const names = c.rows.map(r => r[0]);
+    /* the id is what results are remembered under: editing a card's text keeps it, renaming the card starts it afresh */
+    const add = (card, extra) => {
+      let id = [p, text(c.title), text(card.name), extra].filter(Boolean).join('|');
+      const n = (used.get(id) || 0) + 1;
+      used.set(id, n);
+      if (n > 1) id += '#' + n;
+      out.push(Object.assign({ id }, base, card));
+    };
+    c.rows.forEach(r => {
+      if (c.hide === 'answer') {
+        cols.forEach((h, j) => { if (r[j + 1]) add({ kind: 'lookup', name: r[0], cols: [h], cells: [r[j + 1]] }, text(h)); });
+      } else if (p === partIds[0]) {
+        const more = r[2] && typeof r[2] === 'object' ? r[2] : {};
+        add({ kind: 'note', name: r[0], body: r[1], about: more.about || '', ask: more.ask || '' });
+      } else {
+        add({
+          kind: 'flip', name: r[0], cols, cells: cols.map((_, j) => r[j + 1]),
+          hook: c.hook && typeof r[2] === 'string' ? r[2] : '',
+          others: p === 'contrast' ? names.filter(n => n !== r[0]) : []
+        });
+      }
+    });
+  });
+  return out;
+}
+
+async function load(){
+  const status = $('status');
+  status.hidden = false;
+  status.textContent = 'Reading the deck…';
+  try {
+    const response = await fetch(DECK, { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`the deck answered ${response.status}`);
+    const src = await response.text();
+    PARTS = grab(src, 'PARTS'); DAYS = grab(src, 'DAYS');
+    CARDS = buildCards(grab(src, 'CLUSTERS'));
+    if (!CARDS.length) throw new Error('the deck has no cards');
+    adoptColors(src);
+  } catch (error) {
+    status.innerHTML = `Couldn't read the deck (${text(String(error.message || error))}). Check your connection, then <button type="button" id="retry">Try again</button>`;
+    $('retry').addEventListener('click', load);
+    return;
+  }
+  status.hidden = true;
+  $('sub').textContent = `${CARDS.length} cards · SAP-C03`;
+  const query = new URLSearchParams(location.search);
+  picked = parseDays(query.get('day'));
+  part = PARTS.some(p => p.id === query.get('part')) ? query.get('part') : null;
+  missedOnly = query.get('missed') === '1';
+  showSetup();
+}
+
+/* ---------- choosing what to study ---------- */
+const dayNums = () => DAYS.map(d => d.n);
+function parseDays(value){
+  const m = /^(\d+)(?:-(\d+))?$/.exec((value || '').trim());
+  if (!m) return null;
+  const from = +m[1], to = m[2] ? +m[2] : from, all = dayNums();
+  if (to < from || !all.includes(from) || !all.includes(to)) return null;
+  return new Set(all.filter(n => n >= from && n <= to));
+}
+const span = set => { const ns = [...set].sort((a, b) => a - b); return [ns[0], ns[ns.length - 1]]; };
+const dayText = () => { if (!picked) return ''; const [from, to] = span(picked); return from === to ? String(from) : `${from}-${to}`; };
+const dayLabel = () => { if (!picked) return 'All days'; const [from, to] = span(picked); return from === to ? `Day ${from}` : `Days ${from}–${to}`; };
+
+/* a card with no valid day belongs to every day, as its section does in the deck */
+const inPick = c => (!picked || c.day === null || picked.has(c.day)) && (!part || c.part === part);
+const chosen = () => CARDS.filter(c => inPick(c) && (!missedOnly || isMissed(c)));
+
+function showSetup(){
+  run = null;
+  $('session').hidden = true;
+  $('setup').hidden = false;
+  const first = dayNums()[0];
+
+  $('days').innerHTML = `<button class="chip" type="button" data-day="all" aria-pressed="${!picked}">All days</button>`
+    + DAYS.map(d => `<button class="chip" type="button" data-day="${d.n}" title="${d.title}" aria-pressed="${!!picked && picked.has(d.n)}">${d.n} ${d.short}</button>`).join('');
+  let info = 'Every day of the deck.';
+  if (picked) {
+    const [from, to] = span(picked);
+    info = from === to ? `<b>Day ${from}</b> &middot; ${DAYS.find(d => d.n === from).title}` : `<b>${dayLabel()}</b> together`;
+    if (from === to && from > first) {
+      info += `<button class="link" type="button" data-before="${from}">Speedrun ${from - 1 === first ? `day ${first}` : `days ${first}–${from - 1}`}</button>`;
+    }
+  }
+  $('day-info').innerHTML = info;
+
+  $('parts').innerHTML = `<button class="chip" type="button" data-part="" aria-pressed="${!part}">All parts</button>`
+    + PARTS.map(p => `<button class="chip" type="button" data-part="${p.id}" aria-pressed="${part === p.id}">${p.title}</button>`).join('');
+
+  const pool = CARDS.filter(inPick), missed = pool.filter(isMissed).length;
+  if (missedOnly && !missed) missedOnly = false;
+  $('opt-missed').setAttribute('aria-pressed', String(missedOnly));
+  $('opt-missed').textContent = `Missed last time only (${missed})`;
+  $('opt-missed').disabled = !missed;
+  $('opt-shuffle').setAttribute('aria-pressed', String(shuffle));
+
+  const n = chosen().length;
+  $('count').innerHTML = `<b>${n}</b> ${n === 1 ? 'card' : 'cards'} <span>&middot; ${dayLabel()}${part ? ' &middot; ' + PARTS.find(p => p.id === part).title : ''}${missedOnly ? ' &middot; missed last time' : ''}</span>`;
+  $('start').disabled = !n;
+  $('forget').hidden = !Object.keys(seen).length;
+
+  /* the choice is kept in the address, so it can be bookmarked: ?day=3, ?day=1-2&part=quick, ?missed=1 */
+  const url = new URL(location.href);
+  ['day', 'part', 'missed'].forEach(k => url.searchParams.delete(k));
+  if (picked) url.searchParams.set('day', dayText());
+  if (part) url.searchParams.set('part', part);
+  if (missedOnly) url.searchParams.set('missed', '1');
+  try { history.replaceState(null, '', url); } catch (error) { /* refused for a page opened from disk; the choice still applies */ }
+  $('deck-link').href = DECK + (picked ? `?day=${dayText()}` : '');
+}
+
+$('days').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  picked = b.dataset.day === 'all' ? null : new Set([+b.dataset.day]);
+  showSetup();
+});
+$('day-info').addEventListener('click', e => {
+  const b = e.target.closest('button[data-before]');
+  if (!b) return;
+  picked = new Set(dayNums().filter(n => n < +b.dataset.before));
+  showSetup();
+});
+$('parts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  part = b.dataset.part || null;
+  showSetup();
+});
+$('opt-missed').addEventListener('click', () => { missedOnly = !missedOnly; showSetup(); });
+$('opt-shuffle').addEventListener('click', () => { shuffle = !shuffle; showSetup(); });
+$('forget').addEventListener('click', () => {
+  if (!confirm('Forget which cards you missed on this device?')) return;
+  seen = {}; keep(); missedOnly = false; showSetup();
+});
+$('start').addEventListener('click', () => begin(chosen()));
+$('quit').addEventListener('click', showSetup);
+
+/* ---------- a session ---------- */
+function begin(list){
+  if (!list.length) return;
+  const cards = list.slice();
+  if (shuffle) for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  run = {
+    cards, queue: cards.map((_, i) => i), pos: 0,
+    first: new Map(),   /* card -> how the first try went in this session */
+    got: new Set(),
+    side: 'front',      /* flip cards */
+    note: null          /* the professional note being stepped through */
+  };
+  $('setup').hidden = true;
+  $('session').hidden = false;
+  $('session').classList.remove('over');
+  draw();
+}
+
+const finished = () => !run || run.pos >= run.queue.length;
+const current = () => run.cards[run.queue[run.pos]];
+const answered = () => current().kind === 'note' ? run.note.done : run.side === 'back';
+const label = c => c.kind === 'lookup' ? `${c.name} (${plain(c.cols[0])})` : c.name;
+
+function draw(){
+  if (finished()) return finish();
+  const c = current();
+  const again = run.first.has(run.queue[run.pos]);
+  const meta = `<div class="meta"><span>${c.partTitle} &middot; ${c.section}${c.day === null ? '' : ` &middot; Day ${c.day}`}</span>`
+    + (again ? '<b>Missed &middot; again</b>' : '')
+    + (c.kind === 'note' ? '<i id="count-lines"></i>' : '') + '</div>';
+  const el = document.createElement('article');
+  el.className = 'card';
+  el.style.setProperty('--hue', `var(--c-${c.hue}, var(--accent))`);
+  if (c.kind === 'note') drawNote(c, el, meta); else drawFlip(c, el, meta);
+  stage.replaceChildren(el);
+  controls();
+}
+
+/* ----- professional notes: one line at a time ----- */
+
+/* a note written as one paragraph is stepped by sentence; never cut through bold text */
+function sentences(html){
+  const out = [];
+  const re = /[.!?](?:<\/b>)?\s+(?=(?:<b>)?(?:[A-Z(]|&ldquo;))/g;
+  let last = 0, m;
+  while ((m = re.exec(html))) {
+    const piece = html.slice(last, m.index + m[0].trimEnd().length);
+    if ((piece.match(/<b>/g) || []).length !== (piece.match(/<\/b>/g) || []).length) continue;
+    out.push(piece);
+    last = m.index + m[0].length;
+  }
+  out.push(html.slice(last));
+  return out.map(s => s.trim()).filter(Boolean);
+}
+
+/* What each line asks of you. A line that starts with a bold label keeps the label and hides the rest; any other
+   line hides its bold words; a "tell" line, or a line with nothing bold, is simply shown. When the note opens by
+   asking for its name, its first line is the clue and is shown whole. */
+function noteParts(c){
+  let lines = c.body.split(/<br\s*\/?>/).map(s => s.trim()).filter(Boolean);
+  if (lines.length === 1) lines = sentences(lines[0]);
+  const BOLD = /<b>[\s\S]*?<\/b>/g;
+  const hide = (kind, html) => `<span class="hid ${kind}" aria-hidden="true">${html}</span>`;
+  return lines.map((h, i) => {
+    const shown = { html: h, hidden: false };
+    if ((i === 0 && !c.ask) || /^The tell\b/i.test(plain(h)) || !/<b>/.test(h)) return shown;
+
+    /* bold from end to end: a heading ("Choosing:") is shown. Otherwise the line is an answer to the card's
+       question; on a card with no question nothing would prompt it, so there it is shown too. */
+    if (!plain(h.replace(BOLD, '')).replace(/&[a-z]+;|[\s.,;:()]/g, '')) {
+      return /:\s*(<\/b>)?\s*$/.test(h) || !c.ask ? shown : { html: hide('term', h), hidden: true };
+    }
+
+    const m = h.match(/^(<b>[^<]{1,60}:<\/b>\s*)([\s\S]+)$/)
+      || h.match(/^(<b>[^<]{1,60}<\/b>\s*(?:&mdash;|&rarr;|:)\s*)([\s\S]+)$/)
+      || h.match(/^(<b>[^<]{1,60}<\/b>\s*)(\([\s\S]+)$/);
+    if (m) return { html: m[1] + hide('rest', m[2]), hidden: true };
+
+    /* Any other line hides its bold words. Where that would leave little but blanks ("__ means __"), a bold
+       subject at the start of the line stays, unless the bold words are a list of equals ("__ and __"). */
+    const spans = h.match(BOLD), lead = /^<b>[\s\S]*?<\/b>/.exec(h);
+    let keepLead = false;
+    if (lead && spans.length > 1) {
+      const after = h.slice(lead[0].length);
+      const words = (plain(after.replace(BOLD, ' ')).replace(/&[a-z]+;/g, ' ').match(/[A-Za-z0-9][\w'-]*/g) || []).length;
+      keepLead = !/^\s*(,|\/|and\b|or\b)/i.test(plain(after)) && words < 2 * spans.length;
+    }
+    let n = 0;
+    return { html: h.replace(BOLD, all => (n++ === 0 && keepLead ? all : hide('term', all))), hidden: true };
+  });
+}
+
+function drawNote(c, el, meta){
+  const parts = noteParts(c);
+  run.note = { parts, shown: 0, pending: null, named: !!c.ask, done: false };
+  if (c.ask) {
+    /* the name, a description of the service and the question; the note's text is the answer */
+    el.innerHTML = `${meta}<h2 class="name">${c.name}</h2>`
+      + (c.about ? `<p class="about">${c.about}</p>` : '')
+      + `<p class="question">${c.ask}</p><div class="lines"></div>`;
+    bring(el.querySelector('.lines'), false);
+    /* nothing bold anywhere: hold the whole text back as one answer */
+    if (run.note.done) {
+      const lines = el.querySelector('.lines');
+      lines.innerHTML = `<p class="line"><span class="hid rest" aria-hidden="true">${parts.map(p => p.html).join('<br>')}</span></p>`;
+      run.note.parts = [{ hidden: true }]; run.note.shown = 1; run.note.pending = 0; run.note.done = false;
+    }
+  } else {
+    el.innerHTML = `${meta}<h2 class="name blank" role="img" aria-label="name hidden"></h2>`
+      + `<div class="lines"><p class="line">${parts[0].html}</p></div>`
+      + '<p class="ask">Which one is this?</p>';
+    run.note.shown = 1;
+    maskName(el.querySelector('.line'), c.name);
+  }
+}
+
+/* show lines until one of them is holding something back */
+function bring(lines, animate){
+  const note = run.note;
+  let added = null;
+  while (note.shown < note.parts.length) {
+    const p = note.parts[note.shown];
+    added = document.createElement('p');
+    added.className = animate ? 'line new' : 'line';
+    added.innerHTML = p.html;
+    lines.append(added);
+    note.shown++;
+    if (p.hidden) { note.pending = note.shown - 1; break; }
+  }
+  note.done = note.pending === null;
+  return added;
+}
+
+/* one tap: show what was held back (the name first, then each line's answer) and bring up the next line */
+function stepNote(){
+  const c = current(), note = run.note;
+  const el = stage.firstElementChild, lines = el.querySelector('.lines');
+  if (!note.named) {
+    note.named = true;
+    const h = el.querySelector('.name');
+    h.className = 'name';
+    h.removeAttribute('role'); h.removeAttribute('aria-label');
+    h.innerHTML = c.name;
+    el.querySelector('.ask').remove();
+    lines.firstElementChild.innerHTML = note.parts[0].html;
+  } else if (note.pending !== null) {
+    lines.children[note.pending].querySelectorAll('.hid').forEach(s => { s.classList.add('open'); s.removeAttribute('aria-hidden'); });
+    note.pending = null;
+  }
+  const added = bring(lines, true);
+  if (added) added.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  controls();
+}
+
+/* ----- flip cards: quick recall, contrast sets, lookup tables ----- */
+
+function clue(c){
+  const rows = c.cols.map((h, j) => {
+    const v = c.cells[j] === undefined || c.cells[j] === null ? '' : c.cells[j];
+    return `<dt>${h}</dt><dd${j > 0 && c.kind !== 'lookup' ? ' class="tell"' : ''}>${v}</dd>`;
+  }).join('');
+  return (c.axis ? `<p class="axis">Deciding axis: <b>${c.axis}</b></p>` : '') + `<dl class="clue">${rows}</dl>`;
+}
+
+function drawFlip(c, el, meta){
+  el.classList.add(run.side);
+  const question = c.kind === 'lookup' ? `<p class="question">${QUESTIONS[plain(c.cols[0])] || `${c.cols[0]}?`}</p>` : '';
+  if (run.side === 'front') {
+    if (c.kind === 'lookup') {
+      el.innerHTML = `${meta}<h2 class="name">${c.name}</h2>${question}`;
+    } else {
+      el.innerHTML = `${meta}${clue(c)}<p class="ask">Which one is this?</p>`;
+      maskName(el.querySelector('dl.clue'), c.name);
+    }
+  } else {
+    el.innerHTML = `${meta}<h2 class="name">${c.name}</h2>${question}`
+      + (c.hook ? `<p class="hook">${c.hook}</p>` : '')
+      + clue(c)
+      + (c.others && c.others.length ? `<p class="others"><span>Also in this set</span>${c.others.join(' &middot; ')}</p>` : '');
+  }
+}
+
+/* ways a card's name can turn up inside its own clue: "VPC Flow Logs" also appears as "Flow Logs" */
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function nameForms(name){
+  const full = text(name);
+  const base = full.replace(/\s*\([^)]*\)/g, '').trim();
+  const bare = base.replace(/^(AWS|Amazon)\s+/, '');
+  const forms = new Set([full, base, bare]);
+  base.split(/\s+\/\s+/).forEach(p => forms.add(p.trim()));
+  const words = bare.split(/\s+/);
+  if (words.length >= 3) forms.add(words.slice(1).join(' '));
+  return [...forms].filter(f => f.length > 3).sort((a, b) => b.length - a.length);
+}
+function maskName(root, name){
+  const forms = nameForms(name);
+  if (!root || !forms.length) return;
+  const re = new RegExp(forms.map(escRe).join('|'), 'gi');
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const value = node.nodeValue;
+    re.lastIndex = 0;
+    if (!re.test(value)) return;
+    re.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    while ((m = re.exec(value))) {
+      frag.append(value.slice(last, m.index));
+      const blank = document.createElement('span');
+      blank.className = 'mask';
+      blank.setAttribute('role', 'img');
+      blank.setAttribute('aria-label', 'name hidden');
+      frag.append(blank);
+      last = m.index + m[0].length;
+    }
+    frag.append(value.slice(last));
+    node.replaceWith(frag);
+  });
+}
+
+/* ----- buttons, line counter and progress for the card on screen ----- */
+function controls(){
+  const c = current(), total = run.cards.length;
+  let next = 'Show the answer';
+  if (c.kind === 'note') {
+    const note = run.note, count = $('count-lines');
+    if (count) count.textContent = note.parts.length > 1 ? `Line ${note.shown} of ${note.parts.length}` : '';
+    if (!note.named) next = 'Show the name';
+  }
+  actions.innerHTML = answered()
+    ? '<button class="miss" type="button" data-do="miss">Missed</button><button class="got" type="button" data-do="got">Got it</button>'
+    : `<button class="primary" type="button" data-do="next">${next}</button>`;
+  const repeat = [...run.first.keys()].filter(i => !run.got.has(i)).length;
+  fill.style.width = `${run.got.size / total * 100}%`;
+  tally.textContent = `${run.got.size} of ${total} done` + (repeat ? ` · ${repeat} to repeat` : '');
+}
+
+function finish(){
+  const total = run.cards.length;
+  const missed = [...run.first].filter(([, r]) => r === 'miss').map(([i]) => run.cards[i]);
+  const names = missed.slice(0, 15).map(label).join(' &middot; ') + (missed.length > 15 ? ` &middot; and ${missed.length - 15} more` : '');
+  const el = document.createElement('article');
+  el.className = 'card done';
+  el.style.setProperty('--hue', 'var(--accent)');
+  el.innerHTML = '<div class="meta"><span>Session done</span></div>'
+    + `<h2 class="name">${total - missed.length} of ${total} right first time</h2>`
+    + (missed.length
+      ? `<p class="others"><span>Missed first time</span>${names}</p><p class="tip">These are remembered on this device. Run them again now, or pick &ldquo;Missed last time only&rdquo; next time.</p>`
+      : '<p class="tip">No misses.</p>');
+  stage.replaceChildren(el);
+  $('session').classList.add('over');
+  run.missed = missed;
+  actions.innerHTML = (missed.length
+      ? `<button class="primary" type="button" data-do="missed">Run the ${missed.length} missed</button>`
+      : '<button class="primary" type="button" data-do="again">Run them again</button>')
+    + '<button type="button" data-do="setup">Done</button>';
+  fill.style.width = '100%';
+  tally.textContent = 'Done';
+  window.scrollTo(0, 0);
+}
+
+/* run a change behind a short turn or fade, so a flip looks like a flip */
+function change(cls, fn){
+  if (busy) return;
+  const el = stage.firstElementChild;
+  if (calm || !el) { fn(); draw(); return; }
+  busy = true;
+  el.classList.add(cls);
+  setTimeout(() => {
+    fn(); draw();
+    const fresh = stage.firstElementChild;
+    if (fresh) { fresh.classList.add(cls); void fresh.offsetWidth; fresh.classList.remove(cls); }
+    busy = false;
+  }, 130);
+}
+const flip = () => change('turn', () => { run.side = run.side === 'front' ? 'back' : 'front'; });
+function next(){
+  if (finished() || busy) return;
+  if (current().kind !== 'note') flip();
+  else if (!run.note.done) stepNote();
+}
+const grade = result => change('swap', () => {
+  const i = run.queue[run.pos];
+  if (!run.first.has(i)) {
+    run.first.set(i, result);
+    seen[run.cards[i].id] = [result === 'got' ? 'g' : 'm', Date.now()];
+    keep();
+  }
+  if (result === 'got') run.got.add(i);
+  else run.queue.splice(Math.min(run.queue.length, run.pos + 1 + GAP), 0, i);
+  run.pos++; run.side = 'front';
+  window.scrollTo(0, 0);
+});
+
+actions.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !run) return;
+  const act = b.dataset.do;
+  if (act === 'next') next();
+  else if (act === 'setup') showSetup();
+  else if (act === 'again') begin(run.cards);
+  else if (act === 'missed') begin(run.missed);
+  else if (!busy && !finished() && answered()) grade(act);
+});
+stage.addEventListener('click', () => { if (!String(getSelection())) next(); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target instanceof Element && e.target.closest('button, input, a')) return;
+  if (finished() || busy) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); }
+  else if (answered() && e.key === '1') grade('miss');
+  else if (answered() && e.key === '2') grade('got');
+});
+
+load();
+
+/* offline copy — sw.js saves this page, the deck it reads and the fonts, so the cards still open with no connection.
+   The font stylesheet link in the head is marked crossorigin so the font files appear in the list sent to the worker. */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    Promise.all([navigator.serviceWorker.ready, document.fonts ? document.fonts.ready : null]).then(([reg]) => {
+      const loaded = performance.getEntriesByType('resource').map(entry => entry.name);
+      reg.active.postMessage({ save: [location.href.split('#')[0], ...loaded] });
+    }).catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
