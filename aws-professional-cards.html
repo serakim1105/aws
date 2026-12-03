@@ -436,7 +436,7 @@ const CLUSTERS = [
       ["S3 Multi-Region Access Point","A single <b>global endpoint</b> spanning buckets in several Regions that routes each request to the <b>lowest-latency</b> bucket, kept in sync by <b>bi-directional replication</b>, with <b>failover controls</b> to shift traffic between Regions in minutes (active-active or active-passive)."],
       ["S3 Object Lambda","Runs a <b>Lambda function that transforms the object as it is retrieved</b>, so one bucket can serve different views of the same data through an <b>Object Lambda Access Point</b> layered over a standard access point &mdash; used for redacting PII, converting formats such as XML to JSON, and resizing or watermarking images per caller."],
       ["WAF managed rule groups","All named <b>AWSManagedRules*</b>.<br><b>Baseline</b> &mdash; general protection from common threats (CommonRuleSet, AdminProtectionRuleSet).<br><b>Use-case specific</b> &mdash; protection for particular stacks (SQLiRuleSet, WindowsRuleSet, PHPRuleSet, WordPressRuleSet).<br><b>IP reputation</b> &mdash; block by source (AmazonIpReputationList, AnonymousIpList).<br><b>Bot Control</b> &mdash; block and manage requests from bots (BotControlRuleSet).",{about:"Ready-made AWS WAF rule sets that AWS maintains.",ask:"How are they named, and what is each of the four groups for?"}],
-      ["WAF logging","Three destinations:<br><b>CloudWatch Logs</b> log group &mdash; 5 MB per second.<br><b>S3</b> bucket &mdash; 5 minute interval.<br><b>Kinesis Data Firehose</b> &mdash; limited by Firehose quotas.",{about:"AWS WAF can log the web requests it inspects.",ask:"What are the three destinations and the limit of each?"}],
+      ["WAF logging","Three destinations:<br><b>CloudWatch Logs</b> log group &mdash; 5 MB per second.<br><b>S3</b> bucket &mdash; 5 minute interval.<br><b>Data Firehose</b> &mdash; limited by Firehose quotas.",{about:"AWS WAF can log the web requests it inspects.",ask:"What are the three destinations and the limit of each?"}],
       ["AWS Firewall Manager","Applies a common <b>security policy</b> &mdash; WAF rules, Shield Advanced, security groups, Network Firewall, Route 53 Resolver DNS Firewall &mdash; across <b>every account in an Organization</b>. Policies are created at the <b>Region</b> level and applied automatically to <b>new resources and future accounts</b>, which is what makes it the compliance answer rather than configuring each account yourself."],
       ["Security groups &mdash; allow only","Security groups have <b>allow rules only</b>; there is no deny rule. Anything not matched by an allow is implicitly denied, and because they are <b>stateful</b>, return traffic is permitted automatically. To <b>explicitly block</b> an IP you need a <b>NACL</b>, which is stateless and does support deny.",{about:"A security group is the firewall around an instance's network interface.",ask:"Can it block one IP address, and if not, what does?"}],
       ["Amazon Inspector","Only for <b>EC2, container images (ECR), and Lambda functions</b>. Scans for <b>CVEs</b> and <b>network reachability</b>. Runs when <b>inventory or CVE updates</b>. Reports in <b>AWS Security Hub</b> and sends findings to <b>EventBridge</b>.",{about:"Automated vulnerability scanning.",ask:"What can it scan, what does it look for, and where do findings go?"}],
@@ -716,7 +716,7 @@ const CLUSTERS = [
       ["EC2","Install the <b>CloudWatch Agent</b> in the guest OS","<b>Without it</b> &mdash; the hypervisor's view, 5-min basic / 1-min detailed: CPUUtilization, NetworkIn/Out and packets, DiskRead/WriteOps and Bytes (<em>instance store only</em> &mdash; EBS reports in its own namespace), StatusCheckFailed (instance / system), CPU credit balance on burstable types.<br><b>With it</b> &mdash; from inside the OS: memory used %, <em>disk space</em> used % per filesystem, swap usage, per-process CPU and memory (procstat), TCP connection states, and any application log file shipped to CloudWatch Logs.<br><em>The tell: memory or disk space on EC2 always means the agent.</em>"],
       ["On-prem / other clouds","Install the <b>CloudWatch Agent</b>","<em>Same agent as EC2</em> &mdash; the answer whenever the question says hybrid or “servers outside AWS”"],
       ["RDS","Turn on <b>Enhanced Monitoring</b> &mdash; a checkbox, no agent for you to install","<b>Without it</b> &mdash; the hypervisor's view, 60-second: CPUUtilization, <em>FreeableMemory</em>, FreeStorageSpace, DatabaseConnections, Read/WriteIOPS, Read/WriteLatency, Read/WriteThroughput, DiskQueueDepth, SwapUsage, ReplicaLag, BurstBalance.<br><b>With it</b> &mdash; from inside the OS, down to 1 second: the <em>process list</em> with per-process CPU and memory, the CPU breakdown (user / system / wait / <em>steal</em>) instead of one aggregate number, loadAverage, per-filesystem usage, task counts.<br><em>Memory is already in the default set &mdash; this buys granularity and “which process”, not memory. The EC2 trap doesn't transfer.</em>"],
-      ["RDS &mdash; query level","Turn on <b>Performance Insights</b>","<em>“Which SQL statement is causing the load”</em> &mdash; Average Active Sessions, top SQL, top waits; a different question from OS-level, and the wrong answer to “which process”"],
+      ["RDS &mdash; query level","Turn on <b>CloudWatch Database Insights</b> (formerly Performance Insights)","<em>“Which SQL statement is causing the load”</em> &mdash; Average Active Sessions, top SQL, top waits; a different question from OS-level, and the wrong answer to “which process”"],
       ["ECS","Enable <b>Container Insights</b> on the cluster &mdash; a cluster setting","<em>Task- and container-level CPU, memory, network, plus performance logs</em> &mdash; default ECS metrics are cluster/service-level only; nothing to install, and it covers Fargate too"],
       ["EKS","Deploy the <b>CloudWatch agent as a DaemonSet</b> (plus Fluent Bit for logs)","<em>Container Insights for Kubernetes</em> &mdash; unlike ECS this is a workload you install into the cluster, not just a checkbox; if the question says “open-source” or “PromQL”, it's Managed Service for Prometheus instead"],
       ["Lambda","Nothing &mdash; metrics and logs are automatic","<em>Invocations, Duration, Errors, Throttles, ConcurrentExecutions; logs land in CloudWatch Logs</em> &mdash; add <b>X-Ray</b> when the question asks to trace a request across services"]
@@ -732,7 +732,7 @@ const CLUSTERS = [
     rows:[
       ["CloudWatch &mdash; default metrics","Outside the instance, from the hypervisor &mdash; 60-second granularity, free","<em>CPUUtilization, DatabaseConnections, FreeStorageSpace, ReadIOPS/WriteIOPS, ReadLatency/WriteLatency, DiskQueueDepth, ReplicaLag, SwapUsage</em> &mdash; and <b>FreeableMemory is already here</b>; unlike EC2, RDS needs no agent to report memory"],
       ["Enhanced Monitoring","Inside the guest OS, via an agent on the DB instance &mdash; down to <b>1-second</b> granularity, extra cost","<em>Per-process CPU and memory, the OS process list, loadAverage, per-filesystem usage</em> &mdash; “which process is consuming the CPU”, “need finer than one minute”; it upgrades granularity, it doesn't invent memory visibility. Lands in <b>CloudWatch Logs</b>, not CloudWatch metrics"],
-      ["Performance Insights","Inside the database engine","<em>DB load as Average Active Sessions, top SQL, top waits, top hosts and users</em> &mdash; “which query is causing the load”; 7 days retention free, longer is paid"],
+      ["CloudWatch Database Insights","Inside the database engine","<em>DB load as Average Active Sessions, top SQL, top waits, top hosts and users</em> &mdash; “which query is causing the load”; 7 days retention free, longer is paid; formerly Performance Insights"],
       ["Database logs to CloudWatch Logs","The engine's own log files","<em>Slow query log, error log, audit log</em> &mdash; published from the DB instance; a log source, not a metric source"]
     ]
   },
@@ -1014,7 +1014,7 @@ const CLUSTERS = [
       ["Migration Hub + Discovery Agent","Inventory and progress tracking","<em>“Assess what's on-prem before migrating”</em> &mdash; it moves nothing; distractor on any transfer question"],
       ["Data Transfer Terminal","You bring drives to an AWS location","<em>Large dataset, want it uploaded same day, near a terminal</em> &mdash; newer; mostly a distractor on SAA"],
       ["Transfer Family","Managed SFTP / FTPS / FTP endpoint","<em>Partners upload files to you over SFTP, land in S3 or EFS</em> &mdash; ongoing ingestion, not a migration tool"],
-      ["Application Migration Service","Lift-and-shift servers","<em>Rehost whole VMs to EC2 with minimal downtime</em> &mdash; block-level replication"],
+      ["AWS Transform MGN","Lift-and-shift servers","<em>Rehost whole VMs to EC2 with minimal downtime</em> &mdash; block-level replication; formerly Application Migration Service"],
       ["DMS + SCT","Database migration and schema conversion","<em>Move a database, optionally change engines (Oracle &rarr; Aurora)</em> &mdash; continuous replication keeps source live"]
     ]
   },
@@ -1093,7 +1093,7 @@ const CLUSTERS = [
     rows:[
       ["RDS","Managed relational databases","Default metrics already include FreeableMemory (hypervisor-level, 1-5 min). Enhanced Monitoring adds true OS-level detail (per-process, down to 1 sec) — it upgrades granularity, it doesn't invent memory visibility"],
       ["RDS Enhanced Monitoring","OS-level metrics from a DB agent","Per-process CPU/memory, OS process list, loadAverage — granularity down to 1 second; lands in CloudWatch Logs, not CloudWatch metrics. Upgrades granularity, doesn't add memory visibility (default metrics already have FreeableMemory)"],
-      ["Performance Insights","Database engine load analysis","DB load as Average Active Sessions — top SQL, waits, hosts, users; the answer when the question asks which query is causing the load"],
+      ["CloudWatch Database Insights","Database engine load analysis","Formerly Performance Insights. DB load as Average Active Sessions — top SQL, waits, hosts, users; the answer when the question asks which query is causing the load"],
       ["Aurora","High-throughput managed relational &mdash; PostgreSQL-compatible"],
       ["Aurora Serverless v2","Autoscales compute itself"],
       ["Aurora Auto Scaling","Scales read replicas only"],
@@ -1139,7 +1139,7 @@ const CLUSTERS = [
       ["VPC Peering","Two-VPC private link"],
       ["Gateway Endpoint","Private S3/DynamoDB route"],
       ["PrivateLink","Private interface endpoints"],
-      ["Egress-Only Gateway","IPv6 outbound only"],
+      ["Egress-Only Internet Gateway","IPv6 outbound only"],
       ["Global Accelerator","Anycast traffic steering"],
       ["Network Firewall","Managed VPC firewall"]
     ]
@@ -1239,7 +1239,7 @@ const CLUSTERS = [
       ["EMR","Managed Hadoop / Spark"],
       ["Kinesis Data Streams","Real-time stream ingestion"],
       ["Data Firehose","Streaming delivery loader"],
-      ["Managed Flink","Streaming analytics processing"],
+      ["Managed Service for Apache Flink","Streaming analytics processing"],
       ["MSK","Managed Apache Kafka"],
       ["OpenSearch Service","Search and log analytics"],
       ["QuickSight","Business intelligence dashboards","Quick insight → BI dashboards"],
@@ -1256,8 +1256,8 @@ const CLUSTERS = [
     hook:true,
     rows:[
       ["Migration Hub","Migration progress tracking"],
-      ["Application Discovery","On-premises inventory discovery"],
-      ["Application Migration","Lift-and-shift rehosting"],
+      ["Application Discovery Service","On-premises inventory discovery"],
+      ["AWS Transform MGN","Lift-and-shift rehosting","Formerly Application Migration Service. Copies whole servers to EC2 as they are, with a cutover of minutes"],
       ["DataSync","Automated online transfer"],
       ["Transfer Family","Managed SFTP / FTPS"],
       ["Snow Family","Physical data shipping"],
@@ -1298,7 +1298,7 @@ const CLUSTERS = [
       ["IoT Greengrass","Local compute on IoT devices, even offline"],
       ["Amazon Connect","Cloud contact center for phone and chat"],
       ["WorkSpaces","Managed virtual desktops","A whole virtual desktop"],
-      ["AppStream 2.0","Streamed application delivery","Streams one application, not the desktop"],
+      ["WorkSpaces Applications","Streamed application delivery","Formerly AppStream 2.0. Streams one application, not the desktop"],
       ["WorkDocs","Managed document storage and collaboration","Files with sharing, commenting, versioning and approval workflows — the \"corporate file share\" answer, not app storage (EFS/FSx) or object storage (S3). AWS closed it to new customers in 2024 and ended support April 2025, so treat it as a distractor — it only shows up in older question banks"]
     ]
   },
@@ -1311,7 +1311,7 @@ const CLUSTERS = [
     col:"What it is",
     hook:true,
     rows:[
-      ["SageMaker","Build, train, deploy","Build, train, deploy your own models"],
+      ["SageMaker AI","Build, train, deploy","Formerly SageMaker. Build, train, deploy your own models"],
       ["Bedrock","Managed foundation models","Bedrock = the foundation → foundation models via API"],
       ["Rekognition","Image and video analysis","Recognizes → faces and objects in images/video"],
       ["Comprehend","Natural language extraction","Comprehends meaning → NLP, sentiment, entities — analyzes text, is not a chatbot"],
