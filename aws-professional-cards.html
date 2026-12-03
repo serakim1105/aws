@@ -590,6 +590,16 @@ const CLUSTERS = [
       ["PrivateLink endpoint service","Must be backed by a <b>Network Load Balancer</b> (or a <b>Gateway Load Balancer</b> for appliance use cases).<br>You can't point it at <b>EC2 instances</b> directly or at an <b>ALB</b>.",{about:"How you offer your own application to other VPCs through PrivateLink.",ask:"What must it sit behind, and what can't it point at?"}]
     ]
   },
+  {
+    title:"Infrastructure as Code",
+    day:6,
+    key:"ops",
+    axis:"",
+    col:"What it is",
+    rows:[
+      ["CloudFormation DeletionPolicy","<b>RDS (DB instance):</b><br><b>Delete</b> &mdash; deletes the instance on stack deletion (default for most resources).<br><b>Retain</b> &mdash; keeps the instance running after the stack is deleted (you keep paying).<br><b>Snapshot</b> &mdash; takes a final snapshot, then deletes the instance.<br><b>RetainExceptOnCreate</b> &mdash; retains on stack delete, but deletes if the resource creation failed (rollback).<br><b>S3 (bucket):</b><br><b>Delete</b> &mdash; deletes the bucket (fails if it's not empty).<br><b>Retain</b> &mdash; keeps the bucket and its objects after the stack is deleted.<br><b>RetainExceptOnCreate</b> &mdash; retains on stack delete, but deletes if creation failed.<br>No <b>Snapshot</b> &mdash; S3 doesn't support it.",{about:"A CloudFormation attribute that sets what happens to a resource when its stack is deleted.",ask:"What does each option do to an RDS DB instance and to an S3 bucket?"}]
+    ]
+  },
 
   /* ---- Contrast sets: from Concept Cards. Three cells per row; the last column is the exam trigger ---- */
   {
