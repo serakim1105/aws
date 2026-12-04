@@ -346,7 +346,8 @@ function buildCards(CLUSTERS){
         cols.forEach((h, j) => { if (r[j + 1]) add({ kind: 'lookup', name: r[0], cols: [h], cells: [r[j + 1]] }, text(h)); });
       } else if (p === partIds[0]) {
         const more = r[2] && typeof r[2] === 'object' ? r[2] : {};
-        add({ kind: 'note', name: r[0], body: r[1], about: more.about || '', ask: more.ask || '' });
+        /* one note can join the confusing-topics set on its own, with confusing:true beside its question */
+        add(Object.assign({ kind: 'note', name: r[0], body: r[1], about: more.about || '', ask: more.ask || '' }, more.confusing === true ? { confusing: true } : {}));
       } else {
         add({
           kind: 'flip', name: r[0], cols, cells: cols.map((_, j) => r[j + 1]),
