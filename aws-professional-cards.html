@@ -520,7 +520,7 @@ const CLUSTERS = [
       ["Failover targets","<b>RDS Multi-AZ</b> &rarr; <b>standby replica</b> (not readable).<br><b>Aurora</b> &rarr; <b>Aurora replica</b> (readable).<br><b>DynamoDB</b> &rarr; none; uses <b>Global Tables</b> across Regions.<br><b>No snapshots</b> are used for failover for any of these databases.",{about:"RDS, Aurora and DynamoDB each recover differently when the primary fails.",ask:"What does each one fail over to?"}],
       ["Convert RDS to Aurora","Uses a <b>snapshot</b> or a <b>read replica</b>.",{about:"An existing RDS database can be moved to Aurora.",ask:"What are the two ways?"}],
       ["Amazon Timestream","A fast, scalable, <b>serverless time series database</b> that can store <b>hundreds of terabytes</b>.<br><b>Built-in time series functions</b> &mdash; analytics that can identify trends, such as consumer behavior.<br><b>Memory store</b> for recent data and a <b>magnetic store</b> for historical data &mdash; this simplifies data lifecycle management.<br><b>Scheduled queries</b> &mdash; run periodically and automatically, for real-time analytics on incoming data."],
-      ["Oracle RAC on RDS","Oracle RAC (Real Application Clusters), including RAC One Node, is <b>not supported</b> by RDS.",{about:"Oracle RAC runs one database on several servers at once for high availability. RAC One Node is the version that runs on one server at a time.",ask:"Does RDS support it?"}]
+      ["Oracle RAC on RDS","<b>No.</b>",{about:"Oracle RAC runs one database on several servers at once for high availability. RAC One Node is the version that runs on one server at a time.",ask:"Does RDS and Aurora support RAC?"}],
     ]
   },
   {
