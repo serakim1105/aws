@@ -659,6 +659,13 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Load balancing &amp; traffic",
+    defs:{
+      "Elastic Load Balancing (ELB)":"The load balancing service that all the balancer types belong to",
+      "ALB":"Load balancer for web requests (HTTP and HTTPS)",
+      "NLB":"Load balancer for raw network connections (TCP and UDP)",
+      "Gateway Load Balancer":"Load balancer that sends traffic through security appliances",
+      "Classic Load Balancer":"The old load balancer, kept for legacy setups"
+    },
     day:3,
     key:"lb",
     axis:"Which layer does it operate at? &mdash; ALB = content, NLB = speed and static IP, GWLB = appliance insertion",
@@ -676,6 +683,9 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Hybrid connectivity",
+    defs:{
+      "Direct Connect + VPN":"A VPN run over a Direct Connect line"
+    },
     day:3,
     key:"hybrid",
     axis:"Private, encrypted, or built to scale?",
@@ -694,6 +704,9 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Governance &amp; audit",
+    defs:{
+      "IAM policies":"Documents that grant or deny permissions to identities"
+    },
     day:1,
     key:"govern",
     axis:"Does it prevent, detect, or set things up?",
@@ -712,6 +725,10 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Deep monitoring by service",
+    defs:{
+      "On-prem / other clouds":"Servers outside AWS that you want CloudWatch to monitor",
+      "RDS &mdash; query level":"Finding which SQL statement is loading an RDS database"
+    },
     day:6,
     key:"govern",
     axis:"Default metrics never show you inside &mdash; what do you turn on, per service, and is it a checkbox or an agent you install?",
@@ -729,6 +746,11 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"RDS monitoring",
+    defs:{
+      "CloudWatch &mdash; default metrics":"The standard RDS metrics you get with nothing turned on",
+      "Enhanced Monitoring":"Operating-system metrics for an RDS instance",
+      "Database logs to CloudWatch Logs":"The database engine's own log files, sent to CloudWatch"
+    },
     day:6,
     key:"govern",
     axis:"Where is the metric measured from &mdash; outside the instance, inside the OS, or inside the database engine? &mdash; and note the EC2 trap doesn't apply here: RDS gives you memory by default",
@@ -743,6 +765,10 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Caching &amp; acceleration",
+    defs:{
+      "ElastiCache for Redis":"Managed in-memory cache with rich data types and persistence",
+      "ElastiCache for Memcached":"Managed in-memory cache that is simple and multi-threaded"
+    },
     day:3,
     key:"cache",
     axis:"What is cached, and where does it sit?",
@@ -759,6 +785,11 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"CloudFront access control",
+    defs:{
+      "Signed URL":"A CloudFront link that grants access to one file for a limited time",
+      "Signed Cookie":"A cookie that grants access to many CloudFront files at once",
+      "Origin Access Control (OAC)":"Lets only CloudFront read from the S3 origin"
+    },
     day:2,
     key:"cache",
     axis:"How many objects does one grant cover, and does the client support cookies?",
@@ -772,6 +803,15 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"S3 data protection",
+    defs:{
+      "Versioning":"Keeps every version of an object",
+      "Object Lock &mdash; Governance":"Write-once protection that privileged users can override",
+      "Object Lock &mdash; Compliance":"Write-once protection that nobody can override",
+      "Legal Hold":"Write-once protection with no end date",
+      "MFA Delete":"Requires a second factor to delete object versions",
+      "Replication (CRR / SRR)":"Copies objects to another bucket automatically",
+      "Lifecycle rules":"Moves or deletes objects as they age"
+    },
     day:2,
     key:"storage",
     axis:"How permanent is it &mdash; and who is allowed to undo it?",
@@ -789,6 +829,15 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"EC2 purchasing options",
+    defs:{
+      "On-Demand":"Pay by the second with no commitment",
+      "Reserved Instances":"A discount for committing to an instance type for 1 or 3 years",
+      "Savings Plans":"A discount for committing to an hourly spend for 1 or 3 years",
+      "Spot Instances":"Spare capacity at a deep discount that AWS can take back",
+      "Dedicated Hosts":"A whole physical server for your use",
+      "Dedicated Instances":"Instances on hardware no other customer shares",
+      "On-Demand Capacity Reservations":"Guaranteed capacity in one Availability Zone, with no term"
+    },
     day:6,
     key:"lb",
     axis:"How interruptible is it, and how long is the commitment? &mdash; and watch the trap: “reserve capacity in a specific AZ” means a Zonal RI or an On-Demand Capacity Reservation, never a Regional RI and never plain On-Demand",
@@ -806,6 +855,13 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Auto Scaling policies",
+    defs:{
+      "Target Tracking":"Keeps a metric at a target value",
+      "Simple Scaling":"One alarm triggers one fixed change",
+      "Step Scaling":"The size of the change depends on how far the alarm is breached",
+      "Scheduled Scaling":"Changes capacity at set times",
+      "Predictive Scaling":"Scales ahead of a forecast load"
+    },
     day:4,
     key:"govern",
     axis:"Does it react, aim for a number, or run on a clock?",
@@ -821,6 +877,12 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Fronting an API",
+    defs:{
+      "API Gateway &mdash; REST":"The full-featured API Gateway type",
+      "API Gateway &mdash; HTTP API":"The simpler, cheaper API Gateway type",
+      "API Gateway &mdash; WebSocket":"The API Gateway type for two-way, always-open connections",
+      "ALB":"Load balancer for web requests (HTTP and HTTPS)"
+    },
     day:3,
     key:"messaging",
     axis:"What shape is the client contract &mdash; REST, GraphQL, WebSocket, or plain HTTP to a server?",
@@ -837,6 +899,15 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"EKS / Kubernetes autoscaling",
+    defs:{
+      "Horizontal Pod Autoscaler (HPA)":"Adds or removes pod copies",
+      "Vertical Pod Autoscaler (VPA)":"Changes the CPU and memory given to pods",
+      "Metrics Server":"Collects the pod metrics the autoscalers rely on",
+      "Karpenter":"Launches right-sized nodes directly when pods can't be placed",
+      "Cluster Autoscaler":"Adds or removes nodes by resizing Auto Scaling groups",
+      "CloudWatch Alarms":"AWS alarms on metrics, outside Kubernetes",
+      "Fargate for EKS":"Runs pods with no nodes to manage"
+    },
     day:4,
     key:"k8s",
     axis:"Which layer is being scaled &mdash; the pods inside the cluster, or the nodes underneath them?",
@@ -854,6 +925,15 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"S3 storage class durations",
+    defs:{
+      "S3 Standard":"The default class for frequently used data",
+      "S3 Standard-IA":"Cheaper storage for data used rarely but needed fast",
+      "S3 One Zone-IA":"Like Standard-IA, but kept in a single Availability Zone",
+      "S3 Glacier Instant Retrieval":"Archive storage you can still read immediately",
+      "S3 Glacier Flexible Retrieval":"Archive storage read in minutes to hours",
+      "S3 Glacier Deep Archive":"The cheapest archive, read in hours",
+      "S3 Intelligent-Tiering":"Moves objects between tiers by itself, based on use"
+    },
     day:5,
     key:"storage",
     axis:"Minimum storage duration and retrieval time &mdash; the two numbers that decide the answer",
@@ -871,6 +951,11 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Analytics",
+    defs:{
+      "S3 (data lake)":"Object storage used as the central store for raw data",
+      "Redshift (data warehouse)":"Petabyte data warehouse",
+      "Redshift Spectrum":"A Redshift feature that queries data in S3"
+    },
     day:7,
     key:"messaging",
     axis:"What shape is the data, and what are you doing to it?",
@@ -890,6 +975,14 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Encryption &amp; key management",
+    defs:{
+      "SSE-S3":"Server-side encryption with keys S3 manages",
+      "SSE-KMS":"Server-side encryption with a KMS key",
+      "SSE-C":"Server-side encryption with a key you send on each request",
+      "Client-Side Encryption":"You encrypt the data before uploading it",
+      "DSSE-KMS":"Two layers of server-side encryption with KMS keys",
+      "Bucket Keys":"An S3 setting that cuts the cost of SSE-KMS"
+    },
     day:2,
     key:"security",
     axis:"Who holds the key, and who performs the encryption?",
@@ -908,6 +1001,14 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Route 53 record types",
+    defs:{
+      "Alias &mdash; A":"A Route 53 record that points a name at an AWS resource, over IPv4",
+      "Alias &mdash; AAAA":"A Route 53 record that points a name at an AWS resource, over IPv6",
+      "Non-Alias A":"A standard DNS record that maps a name to an IPv4 address",
+      "CNAME":"A standard DNS record that maps a name to another name",
+      "Alias targets (what's allowed)":"The AWS resources an Alias record may point at",
+      "MX / NS / TXT / PTR":"Other standard DNS record types"
+    },
     day:3,
     key:"hybrid",
     axis:"Alias or not &mdash; and remember an Alias is only ever type A or AAAA, never CNAME",
@@ -942,6 +1043,9 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"VPC internet access",
+    defs:{
+      "NAT Instance":"An EC2 instance you run to give private subnets outbound internet"
+    },
     day:3,
     key:"hybrid",
     axis:"Which direction, and which IP version?",
@@ -956,6 +1060,12 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"EBS volume types",
+    defs:{
+      "gp3 / gp2":"The general-purpose SSD volumes",
+      "io2 Block Express / io1":"The SSD volumes with IOPS you provision",
+      "st1":"The HDD volume built for throughput",
+      "sc1":"The cheapest HDD volume, for cold data"
+    },
     day:5,
     key:"storage",
     axis:"SSD or HDD &mdash; and are you paying for IOPS or for throughput?",
@@ -988,6 +1098,12 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Identity &amp; federation",
+    defs:{
+      "Directory Service &mdash; Managed AD":"A real Microsoft Active Directory run by AWS",
+      "Directory Service &mdash; AD Connector":"A gateway that passes sign-ins to your on-premises Active Directory",
+      "Directory Service &mdash; Simple AD":"A basic, low-cost directory compatible with Active Directory",
+      "SAML 2.0 federation + IAM Roles":"Signing in to AWS with a corporate identity, through IAM roles"
+    },
     day:1,
     key:"security",
     axis:"Whose identities &mdash; employees, customers, or an existing directory?",
@@ -1006,6 +1122,13 @@ const CLUSTERS = [
   {
     part:"contrast",
     title:"Moving data into AWS",
+    defs:{
+      "Storage Gateway &mdash; File":"File shares on premises that store their files in S3",
+      "Storage Gateway &mdash; Volume":"Block volumes on premises that are backed by S3",
+      "Storage Gateway &mdash; Tape":"A virtual tape library backed by S3 and Glacier",
+      "Migration Hub + Discovery Agent":"Tools that inventory servers and track a migration",
+      "DMS + SCT":"Tools that migrate a database and convert its schema"
+    },
     day:7,
     key:"hybrid",
     axis:"One-time bulk, ongoing sync, or a live hybrid mount &mdash; and is the network big enough?",

@@ -329,7 +329,8 @@ function buildCards(CLUSTERS){
     const cols = Array.isArray(c.col) ? c.col : [c.col];
     const base = {
       part: p, partTitle: PARTS.find(x => x.id === p).title, section: c.title,
-      day: dayNums.includes(c.day) ? c.day : null, hue: c.key, axis: c.axis || '', confusing: c.confusing === true
+      day: dayNums.includes(c.day) ? c.day : null, hue: c.key, axis: c.axis || '', confusing: c.confusing === true,
+      sectionDefs: c.defs && typeof c.defs === 'object' ? c.defs : null
     };
     const names = c.rows.map(r => r[0]);
     /* the id is what results are remembered under: editing a card's text keeps it, renaming the card starts it afresh */
@@ -363,7 +364,9 @@ function buildCards(CLUSTERS){
     if (c.part !== 'contrast' || c.kind !== 'flip') return;
     const q = defs.get(key(c.name));
     /* every contrast card leads with a plain definition when Quick recall has one for the same name */
-    if (q) c.def = q.cells[0];
+    /* a definition written on the section in the deck wins over a borrowed one */
+    const own = c.sectionDefs && typeof c.sectionDefs[c.name] === 'string' ? c.sectionDefs[c.name] : '';
+    if (own || q) c.def = own || q.cells[0];
     if (c.confusing) c.simple = { def: q ? q.cells[0] : c.cells[0], hook: q ? q.hook : '' };
   });
   return out;
