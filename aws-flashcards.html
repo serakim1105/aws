@@ -670,7 +670,7 @@ function drawFlip(c, el, meta){
     el.innerHTML = `${meta}<h2 class="name">${c.name}</h2>${question}`
       + ((confusingOnly && c.simple ? c.simple.hook : c.hook) ? `<p class="hook">${confusingOnly && c.simple ? c.simple.hook : c.hook}</p>` : '')
       + clue(c)
-      + (c.others && c.others.length ? `<p class="others"><span>Also in this set</span>${c.others.join(' &middot; ')}</p>` : '');
+      + (c.others && c.others.length && !(confusingOnly && c.simple) ? `<p class="others"><span>Also in this set</span>${c.others.join(' &middot; ')}</p>` : '');
   }
 }
 
