@@ -355,6 +355,15 @@ function buildCards(CLUSTERS){
       }
     });
   });
+  /* The confusing-topics set shows each service by its plain one-line definition, taken from the Quick recall
+     card of the same name, in place of the contrast set's own columns, which only make sense beside their table. */
+  const key = n => text(n).toLowerCase().split(/ \/| standard/)[0].replace(/s$/, '').trim();
+  const defs = new Map(out.filter(c => c.part === 'quick').map(c => [key(c.name), c]));
+  out.forEach(c => {
+    if (!c.confusing || c.kind !== 'flip') return;
+    const q = defs.get(key(c.name));
+    c.simple = { def: q ? q.cells[0] : c.cells[0], hook: q ? q.hook : '' };
+  });
   return out;
 }
 
@@ -639,6 +648,7 @@ function stepNote(){
 /* ----- flip cards: quick recall, contrast sets, lookup tables ----- */
 
 function clue(c){
+  if (confusingOnly && c.simple) return `<dl class="clue"><dt>What it is</dt><dd>${c.simple.def}</dd></dl>`;
   const rows = c.cols.map((h, j) => {
     const v = c.cells[j] === undefined || c.cells[j] === null ? '' : c.cells[j];
     return `<dt>${h}</dt><dd${j > 0 && c.kind !== 'lookup' ? ' class="tell"' : ''}>${v}</dd>`;
@@ -658,7 +668,7 @@ function drawFlip(c, el, meta){
     }
   } else {
     el.innerHTML = `${meta}<h2 class="name">${c.name}</h2>${question}`
-      + (c.hook ? `<p class="hook">${c.hook}</p>` : '')
+      + ((confusingOnly && c.simple ? c.simple.hook : c.hook) ? `<p class="hook">${confusingOnly && c.simple ? c.simple.hook : c.hook}</p>` : '')
       + clue(c)
       + (c.others && c.others.length ? `<p class="others"><span>Also in this set</span>${c.others.join(' &middot; ')}</p>` : '');
   }
