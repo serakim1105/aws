@@ -357,12 +357,14 @@ function buildCards(CLUSTERS){
   });
   /* The confusing-topics set shows each service by its plain one-line definition, taken from the Quick recall
      card of the same name, in place of the contrast set's own columns, which only make sense beside their table. */
-  const key = n => text(n).toLowerCase().split(/ \/| standard/)[0].replace(/s$/, '').trim();
+  const key = n => text(n).toLowerCase().replace(/ standard \/ advanced$/, '').split(' /')[0].replace(/s$/, '').trim();
   const defs = new Map(out.filter(c => c.part === 'quick').map(c => [key(c.name), c]));
   out.forEach(c => {
-    if (!c.confusing || c.kind !== 'flip') return;
+    if (c.part !== 'contrast' || c.kind !== 'flip') return;
     const q = defs.get(key(c.name));
-    c.simple = { def: q ? q.cells[0] : c.cells[0], hook: q ? q.hook : '' };
+    /* every contrast card leads with a plain definition when Quick recall has one for the same name */
+    if (q) c.def = q.cells[0];
+    if (c.confusing) c.simple = { def: q ? q.cells[0] : c.cells[0], hook: q ? q.hook : '' };
   });
   return out;
 }
@@ -653,6 +655,7 @@ function clue(c){
     const v = c.cells[j] === undefined || c.cells[j] === null ? '' : c.cells[j];
     return `<dt>${h}</dt><dd${j > 0 && c.kind !== 'lookup' ? ' class="tell"' : ''}>${v}</dd>`;
   }).join('');
+  if (c.def) return (c.axis ? `<p class="axis">Deciding axis: <b>${c.axis}</b></p>` : '') + `<dl class="clue"><dt>What it is</dt><dd>${c.def}</dd>${rows}</dl>`;
   return (c.axis ? `<p class="axis">Deciding axis: <b>${c.axis}</b></p>` : '') + `<dl class="clue">${rows}</dl>`;
 }
 
