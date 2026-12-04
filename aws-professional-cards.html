@@ -446,6 +446,7 @@ const CLUSTERS = [
       ["AWS Config Rules","<b>Custom rules</b> written in Lambda, evaluated on <b>each config change</b> and/or at <b>regular intervals</b>, firing <b>EventBridge</b> when non-compliant and optionally <b>auto-remediating through SSM Automations</b>."],
       ["GuardDuty","Uses <b>ML</b>, <b>30 day trial</b>, <b>no software to install</b>. Inputs: <b>CloudTrail logs, VPC Flow Logs, DNS logs, Kubernetes audit logs</b>. <b>EventBridge rule</b> for notification to SNS or Lambda. Protects against <b>cryptocurrency attacks</b>.",{about:"Threat detection that watches your accounts for malicious activity.",ask:"What does it read, what do you install, and how are you notified?"}],
       ["AWS Security Hub","The central <b>multi-account dashboard</b> that <b>automates security checks</b> and <b>aggregates findings</b> from Config, GuardDuty, Inspector, Macie, IAM Access Analyzer, Systems Manager, Firewall Manager, Health and partner tools. <b>Requires AWS Config to be enabled first.</b> Generates <b>EventBridge</b> events, and findings can be investigated with <b>Amazon Detective</b>."],
+      ["Security services at a glance","SQL injection, XSS (Layer 7) &rarr; <b>WAF</b><br>DDoS (Standard is free and automatic; Advanced adds detection, notifications and the response team) &rarr; <b>Shield</b><br>Filters traffic for the VPC &rarr; <b>Network Firewall</b><br>Vulnerability scan &rarr; <b>Inspector</b><br>Threat detection &rarr; <b>GuardDuty</b><br>Investigate root cause &rarr; <b>Detective</b><br>Dashboard, compliance aggregation &rarr; <b>Security Hub</b><br>Central rules for WAF, Shield Advanced, Network Firewall and security groups across accounts &rarr; <b>Firewall Manager</b>",{about:"Eight AWS security services that are easy to mix up.",ask:"Which service does each job?",confusing:true}],
       ["Amazon Security Lake","A managed <b>data lake for security logs</b>, held in <b>S3 buckets you own</b>. It collects logs and events across accounts and Regions, converts them to <b>Apache Parquet</b> and normalizes them to <b>OCSF</b> (Open Cybersecurity Schema Framework).<br><b>Native sources:</b> CloudTrail management and data events (S3, Lambda), VPC Flow Logs, Route 53 Resolver query logs, Security Hub findings, EKS audit logs, WAFv2 logs &mdash; plus custom and third-party sources.<br><b>Multi-account:</b> the Organizations management account designates a <b>delegated administrator</b>; <b>rollup Regions</b> consolidate data from contributing Regions.<br><b>Subscribers:</b> <b>data access</b> (notified of new objects through an HTTPS endpoint or SQS) or <b>query access</b> (Lake Formation tables queried with Athena).<br>This stores the normalized logs; Security Hub aggregates <b>findings</b>."]
     ]
   },
@@ -613,7 +614,6 @@ const CLUSTERS = [
     part:"contrast",
     title:"Security detection",
     day:2,
-    confusing:true,
     key:"security",
     axis:"What does it look at?",
     col:["Inspects","Exam trigger"],
@@ -1085,7 +1085,6 @@ const CLUSTERS = [
     part:"contrast",
     title:"Firewalls &amp; traffic filtering",
     day:2,
-    confusing:true,
     key:"security",
     axis:"Which layer, which scope &mdash; and does it remember the connection?",
     col:["Where it sits","Exam trigger"],
