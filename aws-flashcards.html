@@ -237,6 +237,7 @@
 
     <h2 class="label">Options</h2>
     <div class="chips">
+      <button class="chip" type="button" id="opt-confusing" aria-pressed="false">Confusing topics only</button>
       <button class="chip" type="button" id="opt-missed" aria-pressed="false">Missed last time only</button>
       <button class="chip" type="button" id="opt-shuffle" aria-pressed="true">Shuffle</button>
     </div>
@@ -293,6 +294,7 @@ let PARTS = [], DAYS = [], CARDS = [];
 let picked = null;        /* null means all days; otherwise a set of day numbers */
 let part = null;          /* null means all parts; otherwise a part id */
 let missedOnly = false, shuffle = true;
+let confusingOnly = false;   /* only the sections the deck marks confusing:true */
 let run = null;           /* the session in progress */
 let busy = false;
 
@@ -327,7 +329,7 @@ function buildCards(CLUSTERS){
     const cols = Array.isArray(c.col) ? c.col : [c.col];
     const base = {
       part: p, partTitle: PARTS.find(x => x.id === p).title, section: c.title,
-      day: dayNums.includes(c.day) ? c.day : null, hue: c.key, axis: c.axis || ''
+      day: dayNums.includes(c.day) ? c.day : null, hue: c.key, axis: c.axis || '', confusing: c.confusing === true
     };
     const names = c.rows.map(r => r[0]);
     /* the id is what results are remembered under: editing a card's text keeps it, renaming the card starts it afresh */
@@ -378,6 +380,7 @@ async function load(){
   const query = new URLSearchParams(location.search);
   picked = parseDays(query.get('day'));
   part = PARTS.some(p => p.id === query.get('part')) ? query.get('part') : null;
+  confusingOnly = query.get('set') === 'confusing' && CARDS.some(c => c.confusing);
   missedOnly = query.get('missed') === '1';
   showSetup();
 }
@@ -396,7 +399,7 @@ const dayText = () => { if (!picked) return ''; const [from, to] = span(picked);
 const dayLabel = () => { if (!picked) return 'All days'; const [from, to] = span(picked); return from === to ? `Day ${from}` : `Days ${from}–${to}`; };
 
 /* a card with no valid day belongs to every day, as its section does in the deck */
-const inPick = c => (!picked || c.day === null || picked.has(c.day)) && (!part || c.part === part);
+const inPick = c => (!picked || c.day === null || picked.has(c.day)) && (!part || c.part === part) && (!confusingOnly || c.confusing);
 const chosen = () => CARDS.filter(c => inPick(c) && (!missedOnly || isMissed(c)));
 
 function showSetup(){
@@ -420,6 +423,11 @@ function showSetup(){
   $('parts').innerHTML = `<button class="chip" type="button" data-part="" aria-pressed="${!part}">All parts</button>`
     + PARTS.map(p => `<button class="chip" type="button" data-part="${p.id}" aria-pressed="${part === p.id}">${p.title}</button>`).join('');
 
+  const hard = CARDS.filter(c => c.confusing && (!picked || c.day === null || picked.has(c.day)) && (!part || c.part === part)).length;
+  if (confusingOnly && !hard) confusingOnly = false;
+  $('opt-confusing').setAttribute('aria-pressed', String(confusingOnly));
+  $('opt-confusing').textContent = `Confusing topics only (${hard})`;
+  $('opt-confusing').disabled = !hard;
   const pool = CARDS.filter(inPick), missed = pool.filter(isMissed).length;
   if (missedOnly && !missed) missedOnly = false;
   $('opt-missed').setAttribute('aria-pressed', String(missedOnly));
@@ -428,15 +436,16 @@ function showSetup(){
   $('opt-shuffle').setAttribute('aria-pressed', String(shuffle));
 
   const n = chosen().length;
-  $('count').innerHTML = `<b>${n}</b> ${n === 1 ? 'card' : 'cards'} <span>&middot; ${dayLabel()}${part ? ' &middot; ' + PARTS.find(p => p.id === part).title : ''}${missedOnly ? ' &middot; missed last time' : ''}</span>`;
+  $('count').innerHTML = `<b>${n}</b> ${n === 1 ? 'card' : 'cards'} <span>&middot; ${dayLabel()}${part ? ' &middot; ' + PARTS.find(p => p.id === part).title : ''}${confusingOnly ? ' &middot; confusing topics' : ''}${missedOnly ? ' &middot; missed last time' : ''}</span>`;
   $('start').disabled = !n;
   $('forget').hidden = !Object.keys(seen).length;
 
   /* the choice is kept in the address, so it can be bookmarked: ?day=3, ?day=1-2&part=quick, ?missed=1 */
   const url = new URL(location.href);
-  ['day', 'part', 'missed'].forEach(k => url.searchParams.delete(k));
+  ['day', 'part', 'set', 'missed'].forEach(k => url.searchParams.delete(k));
   if (picked) url.searchParams.set('day', dayText());
   if (part) url.searchParams.set('part', part);
+  if (confusingOnly) url.searchParams.set('set', 'confusing');
   if (missedOnly) url.searchParams.set('missed', '1');
   try { history.replaceState(null, '', url); } catch (error) { /* refused for a page opened from disk; the choice still applies */ }
   $('deck-link').href = DECK + (picked ? `?day=${dayText()}` : '');
@@ -460,6 +469,7 @@ $('parts').addEventListener('click', e => {
   part = b.dataset.part || null;
   showSetup();
 });
+$('opt-confusing').addEventListener('click', () => { confusingOnly = !confusingOnly; showSetup(); });
 $('opt-missed').addEventListener('click', () => { missedOnly = !missedOnly; showSetup(); });
 $('opt-shuffle').addEventListener('click', () => { shuffle = !shuffle; showSetup(); });
 $('forget').addEventListener('click', () => {
